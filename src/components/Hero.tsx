@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap-config";
+import HeroCollage from "./HeroCollage";
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -11,14 +12,31 @@ export default function Hero() {
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const imageContainerRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
-  const shadowRef = useRef<HTMLDivElement>(null);
+
+  const [loadedImages, setLoadedImages] = useState<Record<number, boolean>>({});
+
+  const handleImageLoad = (id: number) => {
+    setLoadedImages((prev) => ({ ...prev, [id]: true }));
+  };
+
+  // Determine if all required images are loaded
+  const allLoaded = Object.keys(loadedImages).length === 6 && Object.values(loadedImages).every(Boolean);
+
+  // Fallback safety timer to force load animation state if browser load events get cached or missed
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoadedImages({ 1: true, 2: true, 3: true, 4: true, 5: true, 6: true });
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   useGSAP(
     () => {
+      if (!allLoaded) return;
+
       const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
 
-      // Entrance sequence
+      // Entrance sequence for text details
       tl.fromTo(
         titleRef.current,
         { y: 40, opacity: 0 },
@@ -35,34 +53,56 @@ export default function Hero() {
           { y: 20, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.5 },
           "-=0.3"
-        )
-        .fromTo(
-          imageContainerRef.current,
-          { y: 40, opacity: 0, scale: 0.95 },
-          { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.2)" },
-          "-=0.7"
         );
 
-      // Gentle continuous floating levitation effect for spatial depth
-      gsap.to(imageRef.current, {
-        y: -14,
-        duration: 3,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
+      // Staggered entrance choreography for the 6 collage elements
+      tl.fromTo(
+        ".collage-item-1",
+        { x: -120, opacity: 0, scale: 0.75 },
+        { x: 0, y: 0, opacity: 1, scale: 1, rotate: -6, duration: 1, ease: "power3.out" },
+        "-=0.6"
+      )
+        .fromTo(
+          ".collage-item-2",
+          { x: 160, opacity: 0, scale: 0.8 },
+          { x: 0, y: 0, opacity: 1, scale: 1, rotate: 8, duration: 1, ease: "power3.out" },
+          "-=0.9"
+        )
+        .fromTo(
+          ".collage-item-3",
+          { y: -140, opacity: 0, rotate: -15 },
+          { x: 0, y: 0, opacity: 1, scale: 1, rotate: -15, duration: 1, ease: "power3.out" },
+          "-=0.9"
+        )
+        .fromTo(
+          ".collage-item-4",
+          { y: 140, opacity: 0, rotate: 12 },
+          { x: 0, y: 0, opacity: 1, scale: 1, rotate: 12, duration: 1, ease: "power3.out" },
+          "-=0.9"
+        )
+        .fromTo(
+          ".collage-item-5",
+          { x: 120, y: -100, opacity: 0, scale: 0.7 },
+          { x: 0, y: 0, opacity: 1, scale: 1, rotate: 15, duration: 1, ease: "power3.out" },
+          "-=0.9"
+        )
+        .fromTo(
+          ".collage-item-6",
+          { x: -120, y: 100, opacity: 0, scale: 0.7 },
+          { x: 0, y: 0, opacity: 1, scale: 1, rotate: -10, duration: 1, ease: "power3.out" },
+          "-=0.9"
+        );
 
-      // Synchronized floor shadow pulse
-      gsap.to(shadowRef.current, {
-        scaleX: 0.85,
-        opacity: 0.25,
+      // Continuous float animation at rest
+      gsap.to(imageContainerRef.current, {
+        y: "+=8",
         duration: 3,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
       });
     },
-    { scope: containerRef }
+    { dependencies: [allLoaded], scope: containerRef }
   );
 
   return (
@@ -75,24 +115,24 @@ export default function Hero() {
       <div className="absolute bottom-10 right-1/3 w-96 h-96 bg-accent/10 rounded-full filter blur-3xl pointer-events-none -z-1" />
 
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-        {/* Left Content Column */}
-        <div className="lg:col-span-5 space-y-6 max-w-xl">
+        {/* Left Content Column (Orders 1st on mobile and desktop) */}
+        <div className="lg:col-span-5 space-y-6 max-w-xl order-1 lg:order-1 text-center lg:text-left">
           <span className="inline-block text-xs uppercase tracking-widest font-sans font-bold text-primary bg-primary/10 px-3 py-1">
             Sourced from Happinzo Line
           </span>
           <h1
             ref={titleRef}
-            className="font-serif text-4xl sm:text-5xl md:text-7xl font-extrabold text-neutral-dark tracking-tight leading-tight"
+            className="font-serif text-4xl sm:text-5xl md:text-7xl font-extrabold text-neutral-dark tracking-tight leading-tight opacity-0"
           >
             Rest, Redefined.
           </h1>
           <p
             ref={subtitleRef}
-            className="font-sans text-sm sm:text-base md:text-lg text-neutral-dark/70 leading-relaxed"
+            className="font-sans text-sm sm:text-base md:text-lg text-neutral-dark/70 leading-relaxed opacity-0"
           >
             Experience premium ergonomic memory foam pillows, orthopedic cushions, and terry cotton waterproof mattress protectors crafted for ultimate support.
           </p>
-          <div ref={ctaRef} className="pt-2 sm:pt-4 flex flex-wrap gap-3 sm:gap-4">
+          <div ref={ctaRef} className="pt-2 sm:pt-4 flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4 opacity-0">
             <Link
               href="/shop"
               className="inline-flex items-center justify-center font-sans font-medium uppercase tracking-wider text-xs bg-accent text-neutral-dark hover:bg-[#e6b420] transition-all duration-300 px-6 sm:px-8 py-3.5 sm:py-4 active:scale-98 shadow-md hover:shadow-lg"
@@ -108,31 +148,14 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right Visual Column - Floating Image without Static Opacity Blanking */}
+        {/* Right Visual Column (Orders 2nd on mobile and desktop) */}
         <div
           ref={imageContainerRef}
-          className="lg:col-span-7 relative flex flex-col items-center justify-center min-h-[400px] sm:min-h-[420px]"
+          className="lg:col-span-7 relative flex flex-col items-center justify-center order-2 lg:order-2 w-full"
         >
-          {/* Floating Product Image with Deep Multi-Layer Drop Shadow */}
-          <div className="relative w-full max-w-sm sm:max-w-xl lg:max-w-2xl flex items-center justify-center p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              ref={imageRef}
-              src="/images/hero-products.png"
-              alt="Quill Rest Product Line - Contour Pillow, Protector & Neck Pillow"
-              className="w-full h-auto object-contain scale-100 sm:scale-110 lg:scale-125 transition-transform duration-300"
-              style={{
-                filter:
-                  "drop-shadow(0px 25px 35px rgba(26, 26, 26, 0.25)) drop-shadow(0px 10px 15px rgba(69, 149, 194, 0.15))",
-              }}
-            />
+          <div className="w-full">
+            <HeroCollage onImageLoad={handleImageLoad} />
           </div>
-
-          {/* Realistic Dynamic Floor Ambient Shadow Ellipse */}
-          <div
-            ref={shadowRef}
-            className="w-3/4 sm:w-4/5 h-8 sm:h-10 bg-neutral-dark/25 rounded-[100%] filter blur-lg pointer-events-none -mt-2"
-          />
         </div>
       </div>
     </section>

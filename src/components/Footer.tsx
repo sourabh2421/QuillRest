@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import WhatsAppCTA from "./WhatsAppCTA";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -10,19 +9,17 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
         {/* Brand Column */}
         <div className="md:col-span-2 space-y-4">
-          <Link href="/" className="inline-block">
-            <span className="font-serif text-3xl font-extrabold tracking-tight text-neutral-dark">
-              Quill Rest
-            </span>
+          <Link href="/" className="inline-block py-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo.png"
+              alt="Quill+Rest Logo"
+              className="h-12 w-auto object-contain"
+            />
           </Link>
           <p className="font-sans text-sm text-neutral-dark/70 max-w-sm leading-relaxed">
             Crafting premium memory foam and terry cotton sleep products. Designed to redefine comfort, support your posture, and help you experience true luxury.
           </p>
-          <div className="pt-2">
-            <WhatsAppCTA message="Hello Quill Rest! I would like to enquire about your products." variant="outline">
-              Chat on WhatsApp
-            </WhatsAppCTA>
-          </div>
         </div>
 
         {/* Quick Links Column */}

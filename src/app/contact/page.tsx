@@ -3,7 +3,7 @@ import ContactForm from "@/components/ContactForm";
 
 export const metadata = {
   title: "Contact Us | Quill Rest",
-  description: "Get in touch with Quill Rest. Send us an inquiry or reach out directly via phone, email, or WhatsApp.",
+  description: "Get in touch with Quill Rest. Send us an inquiry or reach out directly via phone or email.",
 };
 
 export default function ContactPage() {
@@ -18,7 +18,7 @@ export default function ContactPage() {
           Contact Quill Rest
         </h1>
         <p className="font-sans text-sm md:text-base text-neutral-dark/70 leading-relaxed">
-          Have questions about sizing, materials, bulk orders, or shipping? Contact us below or send a message on WhatsApp.
+          Have questions about sizing, materials, bulk orders, or shipping? Contact us below or reach out to our team directly.
         </p>
         <div className="w-16 h-[1.5px] bg-primary mt-4" />
       </div>
@@ -35,26 +35,6 @@ export default function ContactPage() {
           </div>
 
           <div className="space-y-8 font-sans text-sm">
-            {/* WhatsApp Block */}
-            <div className="flex items-start space-x-4">
-              <div className="w-8 h-8 bg-accent/15 text-neutral-dark flex items-center justify-center pt-0.5 shrink-0">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.97C16.379 2.01 13.91 1.02 11.997 1.02c-5.44 0-9.866 4.372-9.87 9.802 0 1.714.475 3.393 1.374 4.877L2.5 21.047l5.147-1.332-.001-.561zM17.86 14.59c-.272-.136-1.61-.795-1.86-.886-.25-.091-.432-.136-.613.136-.182.273-.705.886-.864 1.068-.159.182-.318.205-.59.069-.272-.136-1.15-.424-2.19-1.353-.809-.721-1.355-1.612-1.514-1.885-.159-.272-.017-.42.119-.556.123-.122.272-.318.409-.477.136-.159.182-.272.272-.454.091-.181.045-.341-.022-.477-.068-.136-.613-1.477-.84-2.023-.222-.534-.486-.46-.665-.469-.17-.008-.364-.01-.557-.01-.193 0-.507.072-.772.36-.266.289-1.015.992-1.015 2.419 0 1.427 1.038 2.806 1.182 3.001.144.195 2.043 3.12 4.95 4.377.692.299 1.232.478 1.652.612.695.221 1.328.19 1.829.115.557-.083 1.61-.659 1.838-1.265.227-.606.227-1.127.159-1.237-.068-.11-.25-.182-.522-.318z" />
-                </svg>
-              </div>
-              <div className="space-y-1">
-                <h4 className="font-bold text-neutral-dark uppercase tracking-wider text-xs">WhatsApp Support</h4>
-                <p className="text-neutral-dark/70 text-sm">Send a direct message for rapid response.</p>
-                <a
-                  href="https://wa.me/919876543210?text=Hello%20Quill%20Rest!%20I%20have%20an%20inquiry."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block text-primary hover:text-primary/80 font-bold hover:underline pt-1"
-                >
-                  +91 98765 43210
-                </a>
-              </div>
-            </div>
 
             {/* Phone Block */}
             <div className="flex items-start space-x-4">

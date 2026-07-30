@@ -3,15 +3,12 @@
 import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import WhatsAppCTA from "./WhatsAppCTA";
 import CartIcon from "./CartIcon";
 import CartDrawer from "./CartDrawer";
 
 export default function Navbar() {
   const containerRef = useRef<HTMLDivElement>(null);
   const navbarRef = useRef<HTMLElement>(null);
-  const logoTextRef = useRef<HTMLSpanElement>(null);
-  const logoSubtitleRef = useRef<HTMLSpanElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
@@ -44,30 +41,22 @@ export default function Navbar() {
     <div ref={containerRef} className="relative z-50">
       <header
         ref={navbarRef}
-        className={`fixed top-0 left-0 right-0 px-5 md:px-12 bg-white/90 border-b border-neutral-dark/5 backdrop-blur-md flex items-center justify-between z-50 transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 right-0 px-5 md:px-12 backdrop-blur-md flex items-center justify-between z-50 transition-all duration-300 ease-in-out ${
           isScrolled 
-            ? "py-2 !bg-white/70 shadow-lg" 
-            : "py-5"
+            ? "py-2 bg-white/0 border-b border-transparent shadow-none" 
+            : "py-5 bg-white/95 border-b border-neutral-dark/5 shadow-xs"
         }`}
       >
         {/* Brand Logo */}
-        <Link href="/" className="group flex flex-col justify-start">
-          <span 
-            ref={logoTextRef}
-            className={`logo-text font-serif font-extrabold tracking-tight text-neutral-dark transition-all duration-300 ease-in-out ${
-              isScrolled ? "text-xl md:text-2xl" : "text-2xl md:text-3xl"
+        <Link href="/" className="group flex items-center justify-start py-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo.png"
+            alt="Quill+Rest Logo"
+            className={`transition-all duration-300 ease-in-out object-contain ${
+              isScrolled ? "h-8 md:h-10" : "h-10 md:h-12"
             }`}
-          >
-            Quill Rest
-          </span>
-          <span 
-            ref={logoSubtitleRef}
-            className={`logo-subtitle text-[10px] tracking-widest uppercase font-sans text-primary group-hover:text-accent transition-all duration-300 ease-in-out ${
-              isScrolled ? "opacity-0 h-0 -mt-0" : "opacity-100 -mt-1"
-            }`}
-          >
-            Comfort & Sleep
-          </span>
+          />
         </Link>
 
         {/* Desktop Nav Links */}
@@ -92,23 +81,9 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Right Actions: Cart Icon & WhatsApp Button */}
+        {/* Right Actions: Cart Icon */}
         <div className="flex items-center space-x-2 sm:space-x-3">
           <CartIcon />
-
-          <div className="hidden md:block">
-            <WhatsAppCTA message="Hello Quill Rest! I'm interested in viewing your catalog products." variant="accent">
-              <svg
-                className="w-4 h-4 mr-2"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.97C16.379 2.01 13.91 1.02 11.997 1.02c-5.44 0-9.866 4.372-9.87 9.802 0 1.714.475 3.393 1.374 4.877L2.5 21.047l5.147-1.332-.001-.561zM17.86 14.59c-.272-.136-1.61-.795-1.86-.886-.25-.091-.432-.136-.613.136-.182.273-.705.886-.864 1.068-.159.182-.318.205-.59.069-.272-.136-1.15-.424-2.19-1.353-.809-.721-1.355-1.612-1.514-1.885-.159-.272-.017-.42.119-.556.123-.122.272-.318.409-.477.136-.159.182-.272.272-.454.091-.181.045-.341-.022-.477-.068-.136-.613-1.477-.84-2.023-.222-.534-.486-.46-.665-.469-.17-.008-.364-.01-.557-.01-.193 0-.507.072-.772.36-.266.289-1.015.992-1.015 2.419 0 1.427 1.038 2.806 1.182 3.001.144.195 2.043 3.12 4.95 4.377.692.299 1.232.478 1.652.612.695.221 1.328.19 1.829.115.557-.083 1.61-.659 1.838-1.265.227-.606.227-1.127.159-1.237-.068-.11-.25-.182-.522-.318z" />
-              </svg>
-              Enquire Now
-            </WhatsAppCTA>
-          </div>
 
           {/* Mobile menu toggle button */}
           <button
@@ -184,13 +159,13 @@ export default function Navbar() {
         </div>
 
         <div className="mt-auto pt-6 border-t border-neutral-dark/10">
-          <WhatsAppCTA
-            message="Hello Quill Rest! I'm interested in viewing your catalog products."
-            className="w-full text-center py-3.5"
-            variant="accent"
+          <Link
+            href="/contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className="w-full inline-flex items-center justify-center font-sans text-xs uppercase tracking-widest font-bold bg-accent text-neutral-dark hover:bg-[#e6b420] transition-all py-3.5 shadow-sm text-center"
           >
-            Enquire via WhatsApp
-          </WhatsAppCTA>
+            Contact Us
+          </Link>
         </div>
       </aside>
 

@@ -2,7 +2,6 @@
 
 import React, { useState, useRef } from "react";
 import { Product } from "@/lib/products";
-import WhatsAppCTA from "@/components/WhatsAppCTA";
 import AddToCartButton from "@/components/AddToCartButton";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap-config";
@@ -44,16 +43,6 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
     },
     { dependencies: [activeImageIndex] }
   );
-
-  // Build dynamic message for direct WhatsApp inquiry
-  const sizeSpec = selectedSize ? `Size: ${selectedSize}` : "";
-  const colorSpec = selectedColor ? `Color: ${selectedColor}` : "";
-  const variantString = [sizeSpec, colorSpec].filter(Boolean).join(", ");
-  const variantMsg = variantString ? ` [${variantString}]` : "";
-
-  const whatsappMessage = `Hello Quill Rest! I'm interested in inquiring about the product "${
-    product.name
-  }" (Qty: ${quantity})${variantMsg}. Can you please share pricing and order options?`;
 
   return (
     <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-20 space-y-16">
@@ -244,26 +233,17 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
             </div>
           </div>
 
-          {/* Dual Action Buttons */}
+          {/* Add to Cart Action */}
           <div className="pt-4 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <AddToCartButton
-                product={product}
-                selectedSize={selectedSize}
-                selectedColor={selectedColor}
-                quantity={quantity}
-                className="w-full text-xs font-bold tracking-wider py-4"
-              />
-              <WhatsAppCTA
-                message={whatsappMessage}
-                className="w-full text-center py-4 text-xs font-bold tracking-wider"
-                variant="accent"
-              >
-                Direct Inquiry
-              </WhatsAppCTA>
-            </div>
+            <AddToCartButton
+              product={product}
+              selectedSize={selectedSize}
+              selectedColor={selectedColor}
+              quantity={quantity}
+              className="w-full text-xs font-bold tracking-wider py-4 shadow-xs"
+            />
             <p className="text-center text-[10px] text-neutral-dark/40 font-sans tracking-wide">
-              * Add to Cart saves items to your bag for batch checkout. Direct Inquiry opens WhatsApp immediately.
+              * Add this item to your cart to review and place your order.
             </p>
           </div>
         </div>

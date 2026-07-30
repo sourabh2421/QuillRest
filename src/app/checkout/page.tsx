@@ -2,12 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useCartStore, useIsClient } from "@/lib/cart-store";
-import WhatsAppCTA from "@/components/WhatsAppCTA";
+import { useCartStore, useIsClient, CartItem } from "@/lib/cart-store";
 
 export default function CheckoutPage() {
   const isClient = useIsClient();
-  const { items, getTotalItems } = useCartStore();
+  const { items, getTotalItems, clearCart } = useCartStore();
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -18,32 +17,50 @@ export default function CheckoutPage() {
     notes: "",
   });
 
-  const cartItems = isClient ? items : [];
-  const totalItems = isClient ? getTotalItems() : 0;
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [isOrdered, setIsOrdered] = useState(false);
+  const [orderId, setOrderId] = useState("");
+  const [orderSummaryItems, setOrderSummaryItems] = useState<CartItem[]>([]);
+  const [orderSummaryCount, setOrderSummaryCount] = useState(0);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
     setCustomer((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
-  // Build formatted WhatsApp order confirmation query string
-  const formatOrderMessage = () => {
-    const itemBreakdown = cartItems
-      .map((item, index) => {
-        const specs = [item.size ? `Size: ${item.size}` : "", item.color ? `Color: ${item.color}` : ""]
-          .filter(Boolean)
-          .join(", ");
-        const specStr = specs ? ` (${specs})` : "";
-        return `${index + 1}. ${item.name}${specStr} x ${item.quantity}`;
-      })
-      .join("\n");
+  const validateForm = () => {
+    const newErrors: { [key: string]: string } = {};
 
-    const customerDetails = `Name: ${customer.name || "[Not provided]"}\nPhone: ${customer.phone || "[Not provided]"}\nAddress: ${customer.address || "[Not provided]"}${customer.city ? `, ${customer.city}` : ""}`;
-    const notesStr = customer.notes ? `\nNotes: ${customer.notes}` : "";
+    if (!customer.name.trim()) newErrors.name = "Full Name is required";
+    if (!customer.phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^\+?[0-9\s-]{10,15}$/.test(customer.phone.trim())) {
+      newErrors.phone = "Enter a valid phone number";
+    }
+    if (!customer.address.trim()) newErrors.address = "Shipping address is required";
 
-    return `Hello Quill Rest! I would like to place an order inquiry for the following items:\n\n*ORDER ITEMS:*\n${itemBreakdown}\n\n*DELIVERY DETAILS:*\n${customerDetails}${notesStr}\n\nPlease confirm availability and final pricing.`;
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handlePlaceOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    // Capture local order copy for the success page summary before clearing cart
+    setOrderSummaryItems(items);
+    setOrderSummaryCount(getTotalItems());
+
+    // Generate simulated order ID
+    const randomId = "QR-" + Math.floor(100000 + Math.random() * 900000);
+    setOrderId(randomId);
+    setIsOrdered(true);
+    clearCart();
   };
 
   /*
@@ -61,7 +78,79 @@ export default function CheckoutPage() {
    * =========================================================================
    */
 
-  if (isClient && cartItems.length === 0) {
+  // 1. Success Order Page
+  if (isClient && isOrdered) {
+    return (
+      <div className="max-w-3xl mx-auto px-6 py-16 md:py-24 text-center space-y-8 animate-fadeIn">
+        <div className="w-20 h-20 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center mx-auto">
+          <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+
+        <div className="space-y-3">
+          <span className="text-xs uppercase tracking-widest font-bold font-sans text-green-600">
+            Order Complete
+          </span>
+          <h1 className="font-serif text-4xl md:text-5xl font-extrabold text-neutral-dark tracking-tight">
+            Thank You For Your Order!
+          </h1>
+          <p className="font-sans text-sm text-neutral-dark/70 max-w-lg mx-auto leading-relaxed">
+            Your order has been received and is currently being processed. Our customer care representative will contact you shortly to finalize payment and shipping.
+          </p>
+        </div>
+
+        {/* Order Details Summary */}
+        <div className="bg-neutral-light border border-neutral-dark/10 p-6 md:p-8 space-y-6 text-left max-w-xl mx-auto">
+          <div className="flex justify-between items-center border-b border-neutral-dark/10 pb-4 font-sans text-xs">
+            <div>
+              <span className="text-neutral-dark/40 uppercase font-bold block text-[10px]">Order Reference</span>
+              <span className="text-neutral-dark font-extrabold text-sm">{orderId}</span>
+            </div>
+            <div className="text-right">
+              <span className="text-neutral-dark/40 uppercase font-bold block text-[10px]">Items Sourced</span>
+              <span className="text-neutral-dark font-bold">{orderSummaryCount} items</span>
+            </div>
+          </div>
+
+          <div className="space-y-4 font-sans text-xs">
+            <div>
+              <span className="text-neutral-dark/40 uppercase font-bold block text-[10px] mb-0.5">Delivery Details</span>
+              <p className="font-semibold text-neutral-dark">{customer.name}</p>
+              <p className="text-neutral-dark/70 mt-0.5">{customer.address}, {customer.city || ""}</p>
+              <p className="text-neutral-dark/70 mt-0.5">Phone: {customer.phone}</p>
+            </div>
+
+            <div className="border-t border-neutral-dark/10 pt-4">
+              <span className="text-neutral-dark/40 uppercase font-bold block text-[10px] mb-2">Item Breakdown</span>
+              <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+                {orderSummaryItems.map((item) => (
+                  <div key={item.id} className="flex justify-between items-center text-neutral-dark/70">
+                    <span>
+                      {item.name} {item.size ? `(${item.size})` : ""}
+                    </span>
+                    <span className="font-bold">Qty: {item.quantity}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-4">
+          <Link
+            href="/shop"
+            className="inline-block font-sans text-xs uppercase tracking-wider font-bold bg-primary text-white hover:bg-primary/95 transition-all px-8 py-4 shadow-sm"
+          >
+            Continue Shopping
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Empty Cart Page
+  if (isClient && items.length === 0) {
     return (
       <div className="max-w-4xl mx-auto px-6 md:px-12 py-20 text-center space-y-6">
         <h1 className="font-serif text-3xl font-bold text-neutral-dark">
@@ -80,6 +169,9 @@ export default function CheckoutPage() {
     );
   }
 
+  const cartItems = isClient ? items : [];
+  const totalItems = isClient ? getTotalItems() : 0;
+
   return (
     <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-20 space-y-12">
       {/* Page Header */}
@@ -91,7 +183,7 @@ export default function CheckoutPage() {
           Order Checkout
         </h1>
         <p className="font-sans text-sm text-neutral-dark/70 leading-relaxed">
-          Provide your delivery details below to generate your complete WhatsApp order confirmation.
+          Provide your delivery details below to finalize and place your order request.
         </p>
         <div className="w-16 h-[1.5px] bg-primary mt-2" />
       </div>
@@ -104,11 +196,11 @@ export default function CheckoutPage() {
               Delivery Information
             </h2>
             <p className="font-sans text-xs text-neutral-dark/60">
-              Your details will be formatted into your WhatsApp order request.
+              Please enter the shipping address where you would like the items delivered.
             </p>
           </div>
 
-          <div className="space-y-4 font-sans text-xs">
+          <form onSubmit={handlePlaceOrder} className="space-y-4 font-sans text-xs">
             {/* Full Name */}
             <div className="space-y-1">
               <label htmlFor="name" className="block font-bold text-neutral-dark uppercase tracking-wider">
@@ -121,14 +213,17 @@ export default function CheckoutPage() {
                 value={customer.name}
                 onChange={handleChange}
                 placeholder="John Doe"
-                className="w-full bg-white border border-neutral-dark/10 px-4 py-3 text-sm focus:outline-hidden focus:border-primary transition-all rounded-none"
+                className={`w-full bg-white border px-4 py-3 text-sm focus:outline-hidden focus:border-primary transition-all rounded-none ${
+                  errors.name ? "border-red-500" : "border-neutral-dark/10"
+                }`}
               />
+              {errors.name && <p className="text-red-500 text-[11px] mt-0.5">{errors.name}</p>}
             </div>
 
             {/* Phone Number */}
             <div className="space-y-1">
               <label htmlFor="phone" className="block font-bold text-neutral-dark uppercase tracking-wider">
-                Phone / WhatsApp Number
+                Phone Number
               </label>
               <input
                 type="tel"
@@ -137,8 +232,11 @@ export default function CheckoutPage() {
                 value={customer.phone}
                 onChange={handleChange}
                 placeholder="+91 98765 43210"
-                className="w-full bg-white border border-neutral-dark/10 px-4 py-3 text-sm focus:outline-hidden focus:border-primary transition-all rounded-none"
+                className={`w-full bg-white border px-4 py-3 text-sm focus:outline-hidden focus:border-primary transition-all rounded-none ${
+                  errors.phone ? "border-red-500" : "border-neutral-dark/10"
+                }`}
               />
+              {errors.phone && <p className="text-red-500 text-[11px] mt-0.5">{errors.phone}</p>}
             </div>
 
             {/* Address */}
@@ -153,8 +251,11 @@ export default function CheckoutPage() {
                 value={customer.address}
                 onChange={handleChange}
                 placeholder="House / Flat No., Street, Area"
-                className="w-full bg-white border border-neutral-dark/10 px-4 py-3 text-sm focus:outline-hidden focus:border-primary transition-all rounded-none resize-none"
+                className={`w-full bg-white border px-4 py-3 text-sm focus:outline-hidden focus:border-primary transition-all rounded-none resize-none ${
+                  errors.address ? "border-red-500" : "border-neutral-dark/10"
+                }`}
               />
+              {errors.address && <p className="text-red-500 text-[11px] mt-0.5">{errors.address}</p>}
             </div>
 
             {/* City & Notes */}
@@ -189,10 +290,12 @@ export default function CheckoutPage() {
                 />
               </div>
             </div>
-          </div>
+
+            <button type="submit" className="hidden" />
+          </form>
         </div>
 
-        {/* Right Column: Order Items Summary & WhatsApp Submit */}
+        {/* Right Column: Order Items Summary & Submit */}
         <div className="lg:col-span-5 border border-neutral-dark/10 bg-white p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-neutral-dark/10 pb-4">
             <h2 className="font-serif text-2xl font-bold text-neutral-dark">
@@ -232,24 +335,23 @@ export default function CheckoutPage() {
           <div className="space-y-2 bg-neutral-light p-4 border border-neutral-dark/10 font-sans text-xs text-neutral-dark/70">
             <div className="flex justify-between font-semibold text-neutral-dark">
               <span>Subtotal</span>
-              <span className="font-serif italic text-primary">Quotes via WhatsApp</span>
+              <span className="font-serif italic text-primary">Catalog Inquiry</span>
             </div>
             <p className="text-[11px] leading-relaxed text-neutral-dark/50">
-              * Delivery charges and bulk catalog discounts will be confirmed directly by the sales team on WhatsApp.
+              * Delivery charges and bulk catalog discounts will be confirmed directly by the sales team during order verification.
             </p>
           </div>
 
           {/* Submit Action */}
           <div className="pt-2">
-            <WhatsAppCTA
-              message={formatOrderMessage()}
-              className="w-full text-center py-4 text-xs font-bold tracking-widest shadow-md"
-              variant="accent"
+            <button
+              onClick={handlePlaceOrder}
+              className="w-full text-center py-4 text-xs font-bold tracking-widest uppercase bg-accent text-neutral-dark hover:bg-[#e6b420] transition-all cursor-pointer shadow-md"
             >
-              Confirm Order via WhatsApp
-            </WhatsAppCTA>
+              Place Order
+            </button>
             <p className="text-center text-[10px] text-neutral-dark/40 font-sans mt-2">
-              * Clicking opens WhatsApp with your pre-formatted order request.
+              * By clicking, your order request is submitted to our team.
             </p>
           </div>
         </div>

@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { products, Product } from "@/lib/products";
 import AddToCartButton from "./AddToCartButton";
-import WhatsAppCTA from "./WhatsAppCTA";
 import { useIsClient } from "@/lib/cart-store";
 
 interface Question {
@@ -129,11 +128,7 @@ export default function SleepQuiz() {
 
   const activeQuestion = quizQuestions[currentStep];
 
-  // Formatting WhatsApp text
   const sizeSpec = recommendedProduct?.sizes && recommendedProduct.sizes.length > 0 ? recommendedProduct.sizes[0] : "Standard";
-  const whatsappText = recommendedProduct
-    ? `Hello Quill Rest! I completed your Sleep Assessment Guide. Based on my responses (Position: ${answers.position}, Relief: ${answers.discomfort}, Profile: ${answers.userType}), I was recommended the "${recommendedProduct.name}". I would like to place an inquiry for this item.`
-    : "";
 
   return (
     <div className="bg-neutral-light border border-neutral-dark/10 p-6 sm:p-10 max-w-4xl mx-auto">
@@ -252,19 +247,12 @@ export default function SleepQuiz() {
 
                   {/* Actions */}
                   {isClient && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <div className="pt-2">
                       <AddToCartButton
                         product={recommendedProduct}
                         selectedSize={sizeSpec}
-                        className="w-full font-bold"
+                        className="w-full font-bold text-xs uppercase py-3.5"
                       />
-                      <WhatsAppCTA
-                        message={whatsappText}
-                        className="w-full text-center font-bold"
-                        variant="accent"
-                      >
-                        Enquire via WhatsApp
-                      </WhatsAppCTA>
                     </div>
                   )}
                 </div>

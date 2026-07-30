@@ -5,8 +5,15 @@ export interface Product {
   description: string;
   sizes?: string[];
   colors?: string[];
-  price: number | null; // Keep null as per PRD for "Enquire for price"
+  price: number | null; // Keep null as per PRD for "Enquire for price" if unavailable
+  originalPrice?: number;
+  discountPercent?: number;
   image: string;
+  bestseller?: boolean;
+  rating?: {
+    score: number;
+    count: number;
+  };
 }
 
 export interface Category {
@@ -14,6 +21,7 @@ export interface Category {
   name: string;
   description: string;
   image: string;
+  startingPrice?: number;
 }
 
 export const categories: Category[] = [
@@ -22,42 +30,49 @@ export const categories: Category[] = [
     name: "Mattress Protectors",
     description: "Waterproof, breathable terry cotton mattress protectors that safeguard your mattress against spills, dust mites, and allergens.",
     image: "/images/categories/mattress-protectors.jpg",
+    startingPrice: 1299,
   },
   {
     slug: "travel-neck-pillows",
     name: "Travel Neck Pillows",
     description: "Premium memory foam travel neck pillows designed to support your neck and head during long commutes or flights.",
     image: "/images/categories/travel-neck-pillows.jpg",
+    startingPrice: 899,
   },
   {
     slug: "memory-foam-pillows",
     name: "Memory Foam Pillows",
     description: "Ergonomically contoured head and neck support pillows designed to optimize your sleeping posture and reduce pain.",
     image: "/images/categories/memory-foam-pillows.jpg",
+    startingPrice: 1399,
   },
   {
     slug: "kids-pillows",
     name: "Kids Pillows",
     description: "Playful, safe, and contoured memory foam pillows sized perfectly for kids to support healthy spinal alignment.",
     image: "/images/categories/kids-pillows.jpg",
+    startingPrice: 799,
   },
   {
     slug: "car-headrest-backrest",
     name: "Car Headrest & Backrest",
     description: "Orthopedic memory foam support cushions for car seats to ease back fatigue and neck tension on long drives.",
     image: "/images/categories/car-headrest-backrest.jpg",
+    startingPrice: 849,
   },
   {
     slug: "orthopedic-cushions",
     name: "Orthopedic Cushions",
     description: "Specialized pressure-relief cushions, including coccyx, donut, and chair backrests, designed for ultimate comfort and ergonomics.",
     image: "/images/categories/orthopedic-cushions.jpg",
+    startingPrice: 1199,
   },
   {
     slug: "comforters-dohar-bags",
     name: "Comforters, Dohars & Bags",
     description: "Cozy reversible comforters, traditional cotton dohars, and premium eco-friendly canvas, jute, and gifting bags.",
     image: "/images/categories/comforters-dohar-bags.jpg",
+    startingPrice: 999,
   },
 ];
 
@@ -77,7 +92,11 @@ export const products: Product[] = [
       "Single Bed — 36x78 in"
     ],
     colors: ["Red", "White", "Gold", "Grey", "Black"],
-    price: null,
+    price: 1299,
+    originalPrice: 1599,
+    discountPercent: 18,
+    bestseller: true,
+    rating: { score: 4.9, count: 582 },
     image: "/images/products/waterproof-mattress-protector.jpg",
   },
 
@@ -89,7 +108,11 @@ export const products: Product[] = [
     description: "Ergonomically engineered memory foam C-shape neck pillow that wraps snugly around your neck to prevent head swaying and stiffness.",
     sizes: ["12x12x3.5 in"],
     colors: ["Blue", "Tan", "Grey", "Black", "Red", "Green", "Pink", "Olive"],
-    price: null,
+    price: 949,
+    originalPrice: 1199,
+    discountPercent: 20,
+    bestseller: true,
+    rating: { score: 4.8, count: 215 },
     image: "/images/products/c-shape-travel-pillow.jpg",
   },
   {
@@ -99,7 +122,11 @@ export const products: Product[] = [
     description: "Classic U-shape memory foam neck pillow providing 360-degree support for your head, neck, and chin, helping you sleep soundly in any seat.",
     sizes: ["12x12x3.5 in"],
     colors: ["Blue", "Tan", "Grey", "Black", "Red", "Green", "Pink", "Olive"],
-    price: null,
+    price: 899,
+    originalPrice: 1099,
+    discountPercent: 18,
+    bestseller: true,
+    rating: { score: 4.7, count: 320 },
     image: "/images/products/u-shape-travel-pillow.jpg",
   },
   {
@@ -149,7 +176,11 @@ export const products: Product[] = [
     categorySlug: "memory-foam-pillows",
     description: "Dual-height contoured memory foam pillow. Supports the natural curve of your neck to maintain perfect cervical alignment.",
     sizes: ["Small (21x13.75x3.75 in)", "Medium (23.75x14.75x4.5 in)", "Large (24x17.25x3.75 in)"],
-    price: null,
+    price: 1499,
+    originalPrice: 1899,
+    discountPercent: 21,
+    bestseller: true,
+    rating: { score: 4.8, count: 477 },
     image: "/images/products/contour-memory-foam-pillow.jpg",
   },
   {
@@ -232,7 +263,11 @@ export const products: Product[] = [
     categorySlug: "kids-pillows",
     description: "A gently sloped contour pillow made of hypoallergenic memory foam, sized perfectly to support young necks and heads.",
     sizes: ["18.25x10.75x3 in"],
-    price: null,
+    price: 799,
+    originalPrice: 999,
+    discountPercent: 20,
+    bestseller: true,
+    rating: { score: 4.8, count: 142 },
     image: "/images/products/kids-contour-pillow.jpg",
   },
   {
@@ -315,7 +350,11 @@ export const products: Product[] = [
     categorySlug: "car-headrest-backrest",
     description: "Minimalist, compact memory foam headrest that clips onto any car seat. Offers firm, localized cervical support.",
     sizes: ["11.25x7.75x4.25 in"],
-    price: null,
+    price: 849,
+    originalPrice: 999,
+    discountPercent: 15,
+    bestseller: true,
+    rating: { score: 4.6, count: 268 },
     image: "/images/products/small-car-headrest.jpg",
   },
 
@@ -326,7 +365,11 @@ export const products: Product[] = [
     categorySlug: "orthopedic-cushions",
     description: "Premium donut-ring cushion designed to relieve pressure on the tailbone, coccyx, and lower back. Excellent for postpartum recovery or long sit-in hours.",
     sizes: ["80x14x2.5 in"],
-    price: null,
+    price: 1199,
+    originalPrice: 1399,
+    discountPercent: 14,
+    bestseller: true,
+    rating: { score: 4.9, count: 189 },
     image: "/images/products/donut-pillow.jpg",
   },
   {
@@ -344,7 +387,11 @@ export const products: Product[] = [
     categorySlug: "orthopedic-cushions",
     description: "Advanced dual-hole cut-out memory foam seat cushion that maximizes tailbone pressure relief, improves posture, and prevents numbness.",
     sizes: ["One Size"],
-    price: null,
+    price: 1399,
+    originalPrice: 1699,
+    discountPercent: 17,
+    bestseller: true,
+    rating: { score: 4.9, count: 512 },
     image: "/images/products/coccyx-cushion-double-hole.jpg",
   },
   {

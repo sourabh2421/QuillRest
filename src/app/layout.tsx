@@ -3,6 +3,8 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SocialFAB from "@/components/SocialFAB";
+import { Agentation } from "agentation";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -36,6 +38,8 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-grow flex flex-col">{children}</main>
         <Footer />
+        <SocialFAB />
+        {process.env.NODE_ENV === "development" && <Agentation />}
       </body>
     </html>
   );
