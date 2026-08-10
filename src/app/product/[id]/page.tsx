@@ -10,6 +10,7 @@ interface ProductPageProps {
   }>;
 }
 
+export const dynamic = "force-dynamic";
 export const revalidate = 0; // Dynamic route from database
 
 // Dynamic metadata based on product
