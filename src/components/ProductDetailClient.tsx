@@ -20,12 +20,11 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   );
   const [quantity, setQuantity] = useState<number>(1);
 
-  // Generate 3 mock gallery images based on the main product image path
-  const galleryImages = [
-    product.image,
-    product.image, // Close-up
-    product.image, // Packaging/Lifestyle
-  ];
+  // Use product.images array if provided, fallback to main image
+  const galleryImages =
+    product.images && product.images.length > 0
+      ? product.images
+      : [product.image || "/images/placeholder.jpg"];
 
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const mainImageRef = useRef<HTMLImageElement>(null);
@@ -120,8 +119,10 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
             <h1 className="font-serif text-3xl md:text-5xl font-extrabold text-neutral-dark tracking-tight leading-tight">
               {product.name}
             </h1>
-            <p className="font-serif text-xl italic text-primary font-medium">
-              Enquire for price
+            <p className="font-serif text-2xl font-bold text-neutral-dark">
+              {product.price !== null && product.price !== undefined
+                ? `₹${product.price.toLocaleString("en-IN")}`
+                : "Enquire for price"}
             </p>
           </div>
 

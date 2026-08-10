@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import SocialFAB from "@/components/SocialFAB";
+import ClientLayoutWrapper from "@/components/ClientLayoutWrapper";
 import { Agentation } from "agentation";
 
 const fraunces = Fraunces({
@@ -35,13 +33,8 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${fraunces.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col pt-20 md:pt-24 bg-white text-neutral-dark selection:bg-accent/30">
-        <Navbar />
-        <main className="flex-grow flex flex-col">{children}</main>
-        <Footer />
-        <SocialFAB />
-        {process.env.NODE_ENV === "development" && <Agentation />}
-      </body>
+      <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
+      {process.env.NODE_ENV === "development" && <Agentation />}
     </html>
   );
 }

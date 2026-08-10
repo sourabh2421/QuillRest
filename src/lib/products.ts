@@ -1,7 +1,9 @@
 export interface Product {
+  _id?: string;
   slug: string;
   name: string;
   categorySlug: string;
+  category?: string;
   description: string;
   sizes?: string[];
   colors?: string[];
@@ -9,7 +11,12 @@ export interface Product {
   originalPrice?: number;
   discountPercent?: number;
   image: string;
+  images?: string[];
   bestseller?: boolean;
+  featured?: boolean;
+  inStock?: boolean;
+  features?: string[];
+  concerns?: string[];
   rating?: {
     score: number;
     count: number;

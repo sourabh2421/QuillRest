@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { products, Product } from "@/lib/products";
+import { products as staticProducts, Product } from "@/lib/products";
 import AddToCartButton from "./AddToCartButton";
 import { useIsClient } from "@/lib/cart-store";
 
@@ -51,11 +51,31 @@ const quizQuestions: Question[] = [
   },
 ];
 
-export default function SleepQuiz() {
+interface SleepQuizProps {
+  products?: Product[];
+}
+
+export default function SleepQuiz({ products: initialProducts }: SleepQuizProps = {}) {
   const isClient = useIsClient();
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [recommendedProduct, setRecommendedProduct] = useState<Product | null>(null);
+  const [apiProducts, setApiProducts] = useState<Product[]>([]);
+
+  React.useEffect(() => {
+    if (!initialProducts || initialProducts.length === 0) {
+      fetch("/api/products")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.products && Array.isArray(data.products)) {
+            setApiProducts(data.products);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [initialProducts]);
+
+  const activeProducts = (initialProducts && initialProducts.length > 0 ? initialProducts : apiProducts.length > 0 ? apiProducts : staticProducts);
 
   const handleOptionSelect = (questionId: string, optionValue: string) => {
     const updatedAnswers = { ...answers, [questionId]: optionValue };
@@ -72,52 +92,30 @@ export default function SleepQuiz() {
   };
 
   const calculateRecommendation = (finalAnswers: Record<string, string>): Product => {
-    // 1. Kids check
     if (finalAnswers.userType === "kids") {
-      const kidsProducts = products.filter((p) => p.categorySlug === "kids-pillows");
-      return kidsProducts.find((p) => p.slug === "kids-contour-pillow") || kidsProducts[0];
+      const kidsProducts = activeProducts.filter((p) => p.categorySlug === "kids-pillows" || p.category === "kids-pillows");
+      if (kidsProducts.length > 0) return kidsProducts[0];
     }
 
-    // 2. Car check
     if (finalAnswers.userType === "adult-car") {
-      const carProducts = products.filter((p) => p.categorySlug === "car-headrest-backrest");
-      if (finalAnswers.discomfort === "back-pain") {
-        return carProducts.find((p) => p.slug === "slim-backrest-car-lumbar") || carProducts[0];
-      }
-      return carProducts.find((p) => p.slug === "dextra-shape-car-cushion") || carProducts[0];
+      const carProducts = activeProducts.filter((p) => p.categorySlug === "car-headrest-backrest" || p.category === "car-headrest-backrest");
+      if (carProducts.length > 0) return carProducts[0];
     }
 
-    // 3. Travel check
     if (finalAnswers.position === "travel") {
-      const travelProducts = products.filter((p) => p.categorySlug === "travel-neck-pillows");
-      if (finalAnswers.discomfort === "neck") {
-        return travelProducts.find((p) => p.slug === "high-neck-travel-pillow") || travelProducts[0];
-      }
-      return travelProducts.find((p) => p.slug === "u-shape-travel-pillow") || travelProducts[0];
+      const travelProducts = activeProducts.filter((p) => p.categorySlug === "travel-neck-pillows" || p.category === "travel-neck-pillows");
+      if (travelProducts.length > 0) return travelProducts[0];
     }
 
-    // 4. Orthopedic checks
     if (finalAnswers.discomfort === "back-pain") {
-      const orthoProducts = products.filter((p) => p.categorySlug === "orthopedic-cushions");
-      return orthoProducts.find((p) => p.slug === "coccyx-cushion-u-shape") || orthoProducts[0];
+      const orthoProducts = activeProducts.filter((p) => p.categorySlug === "orthopedic-cushions" || p.category === "orthopedic-cushions");
+      if (orthoProducts.length > 0) return orthoProducts[0];
     }
 
-    // 5. Pillow checks based on sleeping position
-    const pillows = products.filter((p) => p.categorySlug === "memory-foam-pillows");
-    if (finalAnswers.position === "stomach") {
-      return pillows.find((p) => p.slug === "memory-foam-thin-pillow") || pillows[0];
-    }
+    const pillows = activeProducts.filter((p) => p.categorySlug === "memory-foam-pillows" || p.category === "memory-foam-pillows");
+    if (pillows.length > 0) return pillows[0];
 
-    if (finalAnswers.discomfort === "snoring") {
-      return pillows.find((p) => p.slug === "memory-foam-anti-snore-pillow") || pillows[0];
-    }
-
-    if (finalAnswers.position === "side" || finalAnswers.discomfort === "neck") {
-      return pillows.find((p) => p.slug === "contour-memory-foam-pillow") || pillows[0];
-    }
-
-    // Default return regular pillow
-    return pillows.find((p) => p.slug === "regular-memory-foam-pillow") || pillows[0];
+    return activeProducts[0] || staticProducts[0];
   };
 
   const resetQuiz = () => {
