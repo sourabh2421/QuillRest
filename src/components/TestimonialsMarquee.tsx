@@ -1,115 +1,82 @@
 "use client";
 
-import React, { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/gsap-config";
-import { testimonials } from "@/lib/testimonials";
+import React from "react";
+import { CircularTestimonials } from "@/components/ui/circular-testimonials";
+
+const quillRestTestimonials = [
+  {
+    quote:
+      "The Contour Memory Foam Pillow completely resolved my morning neck stiffness. The cervical alignment is unbeatable and gives me deep, uninterrupted sleep every single night.",
+    name: "Rohan Sharma",
+    designation: "Verified Buyer · Cervical Pillow (Delhi)",
+    src: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000&auto=format&fit=crop",
+  },
+  {
+    quote:
+      "Spilled tea on the mattress cover and it didn't seep through at all! Completely 100% waterproof, breathable, and feels ultra-soft under our cotton sheets.",
+    name: "Priya Verma",
+    designation: "Verified Buyer · Mattress Protector (Mumbai)",
+    src: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=1000&auto=format&fit=crop",
+  },
+  {
+    quote:
+      "Took the U-Shape Travel Pillow on a 14-hour long haul flight. Zero neck pain or stiffness for the first time ever! Ergonomic support that actually stays in place.",
+    name: "Ananya Iyer",
+    designation: "Verified Buyer · Travel Neck Pillow (Bengaluru)",
+    src: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1000&auto=format&fit=crop",
+  },
+  {
+    quote:
+      "Transformed my work-from-home setup completely. Sitting for 8+ hours without any tailbone pressure or lower back fatigue. Truly a posture lifesaver!",
+    name: "Siddharth Rao",
+    designation: "Verified Buyer · Coccyx Cushion (Chennai)",
+    src: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000&auto=format&fit=crop",
+  },
+  {
+    quote:
+      "Eases my commuter fatigue during daily city traffic. Super supportive memory foam density that retains its shape even after months of heavy use.",
+    name: "Vikram Patel",
+    designation: "Verified Buyer · Car Headrest (Pune)",
+    src: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000&auto=format&fit=crop",
+  },
+];
 
 export default function TestimonialsMarquee() {
-  const outerContainerRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const tweenRef = useRef<gsap.core.Tween | null>(null);
-
-  // Double the dataset array for seamless infinite looping
-  const doubledTestimonials = [...testimonials, ...testimonials];
-
-  useGSAP(
-    () => {
-      if (trackRef.current) {
-        tweenRef.current = gsap.to(trackRef.current, {
-          xPercent: -50,
-          ease: "none",
-          duration: 35,
-          repeat: -1,
-        });
-      }
-    },
-    { scope: outerContainerRef }
-  );
-
-  const handleMouseEnter = () => {
-    tweenRef.current?.pause();
-  };
-
-  const handleMouseLeave = () => {
-    tweenRef.current?.play();
-  };
-
   return (
-    <section className="testimonials-section max-w-7xl mx-auto px-5 md:px-12 space-y-8 overflow-hidden">
+    <section className="testimonials-section max-w-7xl mx-auto px-5 md:px-12 py-8 space-y-8">
       {/* Header */}
       <div className="text-center space-y-2">
         <span className="text-xs uppercase tracking-widest font-bold font-sans text-primary">
           Customer Voice
         </span>
         <h2 className="font-serif text-3xl md:text-5xl font-extrabold text-neutral-dark tracking-tight">
-          What Our Customers Say
+          Real Comfort, Real Sleep
         </h2>
         <p className="font-sans text-xs sm:text-sm text-neutral-dark/60 max-w-md mx-auto">
-          Real comfort, real feedback from thousands of peaceful sleepers.
+          Hear from thousands of sleepers who transformed their posture and sleep luxury with Quill Rest.
         </p>
         <div className="w-12 h-1 bg-accent mx-auto mt-3" />
       </div>
 
-      {/* Marquee Track Wrapper */}
-      <div
-        ref={outerContainerRef}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className="relative w-full overflow-hidden py-4 cursor-grab active:cursor-grabbing"
-      >
-        {/* Soft edge gradient fades for luxury depth */}
-        <div className="absolute top-0 left-0 bottom-0 w-12 sm:w-24 bg-linear-to-r from-white to-transparent z-10 pointer-events-none" />
-        <div className="absolute top-0 right-0 bottom-0 w-12 sm:w-24 bg-linear-to-l from-white to-transparent z-10 pointer-events-none" />
-
-        {/* GSAP Animated Flex Track */}
-        <div
-          ref={trackRef}
-          className="flex gap-4 sm:gap-6 w-max"
-        >
-          {doubledTestimonials.map((item, index) => (
-            <div
-              key={`${item.id}-${index}`}
-              className="w-[290px] sm:w-[340px] shrink-0 bg-white border border-neutral-dark/10 p-6 rounded-2xl shadow-2xs hover:shadow-md transition-shadow duration-300 flex flex-col justify-between space-y-4 select-none"
-            >
-              {/* Star Ratings */}
-              <div className="flex items-center space-x-1">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={`text-sm ${
-                      i < item.rating ? "text-accent font-bold" : "text-neutral-dark/20"
-                    }`}
-                  >
-                    ★
-                  </span>
-                ))}
-              </div>
-
-              {/* Quote Text */}
-              <p className="font-sans text-xs sm:text-sm text-neutral-dark/80 italic leading-relaxed line-clamp-3">
-                “{item.quote}”
-              </p>
-
-              {/* Author Footer */}
-              <div className="flex items-center space-x-3 pt-3 border-t border-neutral-dark/5">
-                <div
-                  className={`w-9 h-9 rounded-full ${item.avatarBg} flex items-center justify-center font-sans font-extrabold text-xs shrink-0 shadow-2xs`}
-                >
-                  {item.initials}
-                </div>
-                <div>
-                  <h4 className="font-sans font-bold text-xs sm:text-sm text-neutral-dark">
-                    {item.name}
-                  </h4>
-                  <p className="font-sans text-[11px] text-neutral-dark/50 font-medium">
-                    {item.locationProduct}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+      {/* Circular Testimonials Showcase */}
+      <div className="bg-neutral-50/70 border border-neutral-200/80 rounded-3xl p-4 sm:p-8 md:p-12 shadow-xs backdrop-blur-xs">
+        <CircularTestimonials
+          testimonials={quillRestTestimonials}
+          autoplay={true}
+          colors={{
+            name: "#1C1917",
+            designation: "#CA8A04",
+            testimony: "#44403C",
+            arrowBackground: "#1C1917",
+            arrowForeground: "#FAFAF9",
+            arrowHoverBackground: "#CA8A04",
+          }}
+          fontSizes={{
+            name: "26px",
+            designation: "14px",
+            quote: "18px",
+          }}
+        />
       </div>
     </section>
   );

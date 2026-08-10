@@ -3,8 +3,10 @@
 import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/gsap-config";
+import { gsap, ScrollTrigger } from "@/lib/gsap-config";
 import HeroCollage from "./HeroCollage";
+import { DotPattern } from "@/components/ui/dot-pattern";
+import { cn } from "@/lib/utils";
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -34,7 +36,13 @@ export default function Hero() {
     () => {
       if (!allLoaded) return;
 
-      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      // 1. Entrance animation sequence for hero content & collage
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.out" },
+        onComplete: () => {
+          ScrollTrigger.refresh();
+        },
+      });
 
       // Entrance sequence for text details
       tl.fromTo(
@@ -101,6 +109,51 @@ export default function Hero() {
         yoyo: true,
         ease: "sine.inOut",
       });
+
+      // 2. Additive Scroll-Linked Parallax (Desktop >= 768px & prefers-reduced-motion: no-preference)
+      const mm = gsap.matchMedia();
+
+      mm.add(
+        "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          // Background pattern: moves slowest, subtle vertical drift
+          gsap.to(".hero-bg-pattern", {
+            yPercent: 15,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+
+          // Product collage: moves at a moderate speed, opposite direction of scroll
+          gsap.to(".hero-product-collage", {
+            yPercent: -20,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+
+          // Text column: moves fastest and fades out as it exits
+          gsap.to(".hero-text-column", {
+            yPercent: -35,
+            opacity: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "60% top",
+              scrub: true,
+            },
+          });
+        }
+      );
     },
     { dependencies: [allLoaded], scope: containerRef }
   );
@@ -108,15 +161,27 @@ export default function Hero() {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-[85vh] flex items-center bg-neutral-light border-b border-neutral-dark/10 py-12 sm:py-16 md:py-24 px-5 md:px-12 overflow-hidden"
+      className="hero-section relative min-h-[85vh] flex items-center bg-neutral-light border-b border-neutral-dark/10 py-12 sm:py-16 md:py-24 px-5 md:px-12 overflow-hidden"
     >
+      {/* Background Dot Pattern (Background Layer) */}
+      <DotPattern
+        width={24}
+        height={24}
+        cx={2}
+        cy={2}
+        cr={1.5}
+        className={cn(
+          "hero-bg-pattern fill-neutral-400/35 [mask-image:radial-gradient(650px_circle_at_center,white,transparent)] pointer-events-none"
+        )}
+      />
+
       {/* Background Accent Mesh */}
       <div className="absolute top-1/4 right-10 w-[500px] h-[500px] bg-primary/10 rounded-full filter blur-3xl pointer-events-none -z-1" />
       <div className="absolute bottom-10 right-1/3 w-96 h-96 bg-accent/10 rounded-full filter blur-3xl pointer-events-none -z-1" />
 
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-        {/* Left Content Column (Orders 1st on mobile and desktop) */}
-        <div className="lg:col-span-5 space-y-6 max-w-xl order-1 lg:order-1 text-center lg:text-left">
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center relative z-10">
+        {/* Left Content Column / Foreground Layer */}
+        <div className="hero-text-column lg:col-span-5 space-y-6 max-w-xl order-1 lg:order-1 text-center lg:text-left">
           <span className="inline-block text-xs uppercase tracking-widest font-sans font-bold text-primary bg-primary/10 px-3 py-1">
             Sourced from Happinzo Line
           </span>
@@ -148,10 +213,10 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right Visual Column (Orders 2nd on mobile and desktop) */}
+        {/* Right Visual Column / Midground Layer */}
         <div
           ref={imageContainerRef}
-          className="lg:col-span-7 relative flex flex-col items-center justify-center order-2 lg:order-2 w-full"
+          className="hero-product-collage lg:col-span-7 relative flex flex-col items-center justify-center order-2 lg:order-2 w-full"
         >
           <div className="w-full">
             <HeroCollage onImageLoad={handleImageLoad} />
