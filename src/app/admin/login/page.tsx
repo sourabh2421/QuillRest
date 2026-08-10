@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
       if (!res.ok) {
         setError(data.error ?? "Login failed");
       } else {
-        router.push("/admin/dashboard");
+        window.location.href = "/admin/dashboard";
       }
     } catch {
       setError("Network error — please try again");
