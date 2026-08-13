@@ -34,18 +34,22 @@ export default function DashboardClient({ initialProducts }: DashboardClientProp
   const [categoryFilter, setCategoryFilter] = useState("all");
 
   // Persistent Theme State
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("qr_admin_theme");
-      if (saved) return saved === "dark";
-    }
-    return true;
-  });
+  const [isDark, setIsDark] = useState<boolean>(true);
+  const [mounted, setMounted] = useState<boolean>(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedNav, setSelectedNav] = useState("Products");
 
   useEffect(() => {
+    const saved = localStorage.getItem("qr_admin_theme");
+    if (saved !== null) {
+      setIsDark(saved === "dark");
+    }
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     localStorage.setItem("qr_admin_theme", isDark ? "dark" : "light");
     if (isDark) {
       document.documentElement.classList.add("dark");
@@ -54,7 +58,7 @@ export default function DashboardClient({ initialProducts }: DashboardClientProp
       document.documentElement.classList.remove("dark");
       document.body.classList.remove("dark");
     }
-  }, [isDark]);
+  }, [isDark, mounted]);
 
   const filtered = products.filter((p) => {
     const matchSearch =
