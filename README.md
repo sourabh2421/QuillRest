@@ -59,7 +59,7 @@ quill-rest/
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/YOUR_USERNAME/QuillRest.git
+git clone https://github.com/sourabh2421/QuillRest.git
 cd QuillRest
 ```
 
