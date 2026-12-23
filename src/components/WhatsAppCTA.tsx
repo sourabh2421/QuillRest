@@ -15,8 +15,12 @@ export default function WhatsAppCTA({
   variant = "accent",
   children,
 }: WhatsAppCTAProps) {
-  // Placeholder phone number
-  const phoneNumber = "919876543210";
+  // Set NEXT_PUBLIC_WHATSAPP_NUMBER (country code + number, digits only)
+  // in the deploy environment. The fallback below is a PLACEHOLDER and
+  // must be replaced with the real business number before launch.
+  const phoneNumber =
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") ||
+    "919876543210";
   const encodedText = encodeURIComponent(message);
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedText}`;
 
